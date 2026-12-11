@@ -1,3 +1,4 @@
+import argparse
 import glob
 from pathlib import Path
 
@@ -25,7 +26,7 @@ def convert_stack_of_slices_to_nii_image(patient_no,
     if modality == get_ground_truth_keyword():
         input_directory = get_path_to_ground_truth(patient_no, data_root)
     else:
-        input_directory = get_path_to_image(patient_no, data_root)
+        input_directory = get_path_to_image(patient_no, data_root, modality=modality)
 
     output_file_name = get_output_image_name(patient_no, output_file_format, data_root, modality=modality)
 
@@ -34,6 +35,7 @@ def convert_stack_of_slices_to_nii_image(patient_no,
             modality.capitalize(),
             patient_no
         ))
+        return
 
     else:
         print('Processing {} for patient n°{}'.format(
@@ -54,13 +56,19 @@ def convert_stack_of_slices_to_nii_image(patient_no,
     return
 
 
-def main(data_root=None):
+def main(data_root=None,
+         modalities=None,
+         patient_indices=None):
     output_file_format = '.nii.gz'
 
-    patient_indices = get_patient_indices(data_root=data_root)
+    if modalities is None:
+        modalities = [get_ground_truth_keyword(),
+                      'ct']
 
-    for modality in [get_ground_truth_keyword(),
-                     'ct']:
+    if patient_indices is None:
+        patient_indices = get_patient_indices(data_root=data_root)
+
+    for modality in modalities:
         for patient_no in patient_indices:
             convert_stack_of_slices_to_nii_image(patient_no,
                                                  modality=modality,
@@ -70,5 +78,29 @@ def main(data_root=None):
     return True
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description='Convert a stack of DICOM/PNG slices to a NIfTI image.'
+    )
+    parser.add_argument('--data-root',
+                        default=None,
+                        help='Root folder of the dataset (default: data/).')
+    parser.add_argument('--modalities',
+                        nargs='+',
+                        default=None,
+                        choices=[get_ground_truth_keyword(), 'ct', 'mr'],
+                        help='Modalities to convert (default: truth ct).')
+    parser.add_argument('--patients',
+                        nargs='+',
+                        type=int,
+                        default=None,
+                        help='Patient indices to convert (default: read from definitions.txt).')
+
+    return parser.parse_args()
+
+
 if __name__ == '__main__':
-    main()
+    args = parse_args()
+    main(data_root=args.data_root,
+         modalities=args.modalities,
+         patient_indices=args.patients)
