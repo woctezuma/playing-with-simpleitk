@@ -11,6 +11,7 @@ def get_image_modality_convention_dict():
     # The first modality is indexed with 0, following convention in:
     #   https://github.com/MIC-DKFZ/nnUNet/tree/master/nnunet/dataset_conversion
     modality_dict['ct'] = 0
+    modality_dict['mr'] = 1
 
     return modality_dict
 
