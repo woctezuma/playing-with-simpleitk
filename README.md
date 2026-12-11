@@ -31,6 +31,11 @@ Alternatively, data can be found in [**Releases**](https://github.com/woctezuma/
 python convert_to_nii.py
 ```
 
+Options are available to select the data root, the modalities (e.g. `ct`, `mr`), and the patients:
+```bash
+python convert_to_nii.py --data-root data/ --modalities ct mr --patients 1 2 3
+```
+
 -   Follow instructions for the folder structure of data, as [detailed for nnU-Net](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/dataset_format.md).
 
 ### Train nnU-Net
@@ -56,6 +61,13 @@ where:
 In terms of Dice scores, the average is:
 -   99.1% for the 5 patients of the training data,
 -   94.8% for the 15 patients of the validation data (training data not used).
+
+### Evaluate segmentations
+
+-   Compute the Dice score per label (organ) between predicted segmentations and ground truth:
+```bash
+python evaluate.py --ground-truth-folder data/output/labelsTr/ --prediction-folder path/to/predictions/
+```
 
 ## References
 
