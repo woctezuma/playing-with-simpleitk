@@ -70,8 +70,9 @@ def get_path_to_image(patient_no,
 
 
 def get_path_to_ground_truth(patient_no,
-                             data_root=None):
-    path_to_ground_truth = get_patient_data_path(patient_no, data_root) + 'Ground/'
+                             data_root=None,
+                             modality='ct'):
+    path_to_ground_truth = get_patient_data_path(patient_no, data_root, modality=modality) + 'Ground/'
 
     return path_to_ground_truth
 

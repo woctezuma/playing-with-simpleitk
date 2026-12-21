@@ -3,15 +3,15 @@ from pathlib import Path
 from utils import get_data_root, get_ground_truth_keyword
 
 
-def get_image_modality_convention_dict():
+def get_image_modality_convention_dict(modalities=None):
     # We index each modality used in our dataset.
 
-    modality_dict = dict()
+    if modalities is None:
+        modalities = ['ct', 'mr']
 
     # The first modality is indexed with 0, following convention in:
     #   https://github.com/MIC-DKFZ/nnUNet/tree/master/nnunet/dataset_conversion
-    modality_dict['ct'] = 0
-    modality_dict['mr'] = 1
+    modality_dict = {modality: index for index, modality in enumerate(modalities)}
 
     return modality_dict
 
@@ -40,11 +40,12 @@ def get_output_folder_structure():
     return output_folder_structure
 
 
-def get_image_modality_convention(modality):
+def get_image_modality_convention(modality,
+                                  modalities=None):
     # Convention used in:
     #   https://github.com/MIC-DKFZ/nnUNet/tree/master/nnunet/dataset_conversion
 
-    modality_dict = get_image_modality_convention_dict()
+    modality_dict = get_image_modality_convention_dict(modalities=modalities)
 
     try:
         modality_no = modality_dict[modality]
@@ -88,10 +89,12 @@ def get_output_folder(data_root=None,
 def get_output_image_name(patient_no,
                           output_file_format,
                           data_root=None,
-                          modality=None):
+                          modality=None,
+                          modalities=None):
     output_folder = get_output_folder(data_root, modality=modality)
 
-    file_name = get_data_file_prefix() + str(patient_no) + get_image_modality_convention(modality) + output_file_format
+    file_name = get_data_file_prefix() + str(patient_no)
+    file_name += get_image_modality_convention(modality, modalities=modalities) + output_file_format
 
     output_image_name = output_folder + file_name
 
