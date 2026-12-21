@@ -36,6 +36,8 @@ Options are available to select the data root, the modalities (e.g. `ct`, `mr`),
 python convert_to_nii.py --data-root data/ --modalities ct mr --patients 1 2 3
 ```
 
+The ground truth is read from the folder of the first image modality (e.g. `MR/<patient>/Ground/` with `--modalities mr`), and channel indices follow the nnU-Net convention, starting at `_0000` for the first image modality.
+
 -   Follow instructions for the folder structure of data, as [detailed for nnU-Net](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/dataset_format.md).
 
 ### Train nnU-Net
@@ -68,6 +70,8 @@ In terms of Dice scores, the average is:
 ```bash
 python evaluate.py --ground-truth-folder data/output/labelsTr/ --prediction-folder path/to/predictions/
 ```
+
+Labels present in either the ground truth or the prediction are evaluated. For each patient, a label absent from both is skipped, and ground truth files without a matching prediction are reported and excluded from the averages. Images with mismatched size, spacing, origin, or direction raise an error.
 
 ## References
 
